@@ -253,7 +253,6 @@ export default class EventedTokenizer {
           this.consume();
           this.consume();
           this.consume();
-          this.consume();
         }
 
         if (isPublic) {
@@ -265,19 +264,26 @@ export default class EventedTokenizer {
     },
 
     afterDoctypePublicKeyword() {
-      let char = this.peek();
+      let char = this.consume();
 
-      if (isSpace(char)) {
-        this.transitionTo(TokenizerState.beforeDoctypePublicIdentifier);
-        this.consume();
-      } else if (char === '"') {
+      if (char === '"') {
         this.transitionTo(TokenizerState.doctypePublicIdentifierDoubleQuoted);
-        this.consume();
       } else if (char === "'") {
         this.transitionTo(TokenizerState.doctypePublicIdentifierSingleQuoted);
-        this.consume();
       } else if (char === '>') {
-        this.consume();
+        if (this.delegate.endDoctype) this.delegate.endDoctype();
+        this.transitionTo(TokenizerState.beforeData);
+      }
+    },
+
+    afterDoctypeSystemKeyword() {
+      let char = this.consume();
+
+      if (char === '"') {
+        this.transitionTo(TokenizerState.doctypeSystemIdentifierDoubleQuoted);
+      } else if (char === "'") {
+        this.transitionTo(TokenizerState.doctypeSystemIdentifierSingleQuoted);
+      } else if (char === '>') {
         if (this.delegate.endDoctype) this.delegate.endDoctype();
         this.transitionTo(TokenizerState.beforeData);
       }
