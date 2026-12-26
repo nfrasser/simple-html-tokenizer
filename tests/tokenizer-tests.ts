@@ -157,6 +157,24 @@ QUnit.test('Doctype', function(assert) {
 
   tokens = tokenize('<!-- comment --><!DOCTYPE html PUBLIC >');
   assert.deepEqual(tokens, [comment(' comment '), doctype()], 'DOCTYPE after comments is valid');
+
+  tokens = tokenize('<!DOCTYPE html PUBLIC><p>');
+  assert.deepEqual(tokens, [doctype(), startTag('p')], 'PUBLIC without an identifier or space');
+
+  tokens = tokenize('<!DOCTYPE html PUBLIC"a"><p>');
+  assert.deepEqual(tokens, [doctype('a'), startTag('p')], 'PUBLIC without a space before the identifier');
+
+  tokens = tokenize('<!DOCTYPE html PUBLIC a><p>');
+  assert.deepEqual(tokens, [doctype(), startTag('p')], 'PUBLIC with an unquoted identifier');
+
+  tokens = tokenize('<!DOCTYPE html SYSTEM "about:legacy-compat"><p>');
+  assert.deepEqual(tokens, [doctype(undefined, 'about:legacy-compat'), startTag('p')], 'SYSTEM with an identifier');
+
+  tokens = tokenize("<!DOCTYPE html SYSTEM 'a'><p>");
+  assert.deepEqual(tokens, [doctype(undefined, 'a'), startTag('p')], 'SYSTEM with a single-quoted identifier');
+
+  tokens = tokenize('<!DOCTYPE html SYSTEM><p>');
+  assert.deepEqual(tokens, [doctype(), startTag('p')], 'SYSTEM without an identifier');
 });
 
 QUnit.test('Simple content', function(assert) {
